@@ -116,7 +116,14 @@ if __name__ == "__main__":
     if remove_keys:
         filtered_sites = [s for s in filtered_sites if s.get("key") not in remove_keys]
     filtered_sites = dedupe_by_name(dianshi_sites, filtered_sites)
-    dianshi["sites"] = insert_sites_at_key(dianshi_sites, filtered_sites, "电影天堂")
+    marker = "电影天堂"
+    if os.path.basename(local_file) == "jsm.json":
+        marker = "modu"
+        # 本地配置优先，跳过已失效的上游站点。
+        excluded = {"师兄", "蜡笔", "泡沫", "果果短剧"}
+        local_keys = {site.get("key") for site in dianshi_sites}
+        filtered_sites = [site for site in filtered_sites if site.get("key") not in excluded | local_keys]
+    dianshi["sites"] = insert_sites_at_key(dianshi_sites, filtered_sites, marker)
 
     # 6. 删除指定的站点
     # before_count = len(dianshi["sites"])
